@@ -2,7 +2,7 @@
 import { analyze } from "./engine.js";
 import { paint, banner } from "./ascii.js";
 import { createDb, sanitize } from "./db.js";
-import { todayModel, storedLine, onImportMessage, weekDetail, sessionDetail, zoneDetail, dateLabel, briefText, answerQuestion, hm, WELCOME, ABOUT, DETAIL_PAGES, detailBlocks, todayRows, ROW_PAGE } from "./view.js";
+import { todayModel, storedLine, onImportMessage, weekDetail, sessionDetail, zoneDetail, dateLabel, briefText, answerQuestion, hm, VOICE_CONSENT, WELCOME, ABOUT, DETAIL_PAGES, detailBlocks, todayRows, ROW_PAGE } from "./view.js";
 import { recordQuestion } from "./voice.js";
 import { signIn, saveVault, fetchVault, deleteAccount, addToVault, makeReport, workoutSummaries, daySummaries, fetchRecords, deleteRecords, newToken, listTokens, revokeToken, featuresFromVault, speakBrief, listenQuestion, RELAY } from "./account.js";
 import { dropToVault, validDrop } from "./sync-merge.js";
@@ -60,11 +60,17 @@ function panelNode(fig, { href }) {
 // Listen: Gradium speaks the brief through the relay and each word lights up as it is said. If Gradium is not
 // available, the browser's own voice reads it (on the device, so nothing leaves at all).
 let playing = null;
+let voiceOk = null;                       // per login: null = not asked yet, then true or false
+const askVoice = () => {
+  if (voiceOk === null) voiceOk = confirm(`${VOICE_CONSENT.title}\n\n${VOICE_CONSENT.body}`);
+  return voiceOk;
+};
 async function playBrief(text, btn) {
   if (playing) { playing.stop(); return; }
   const cap = $("caption");
   btn.textContent = "\u2026"; btn.disabled = true;
-  const r = state.account ? await speakBrief({ account: state.account, text }) : { ok: false };
+  // without consent the browser's own voice reads it, on this device
+  const r = state.account && askVoice() ? await speakBrief({ account: state.account, text }) : { ok: false };
   btn.disabled = false;
   const words = r.ok && r.words.length ? r.words : text.split(/\s+/).map((w) => ({ text: w }));
   const spans = words.map((w) => el("span", { textContent: `${w.text} ` }));
@@ -100,7 +106,6 @@ async function playBrief(text, btn) {
 // Talk to your API: type or say a question; the answer comes from your own data on this device, is spoken, and shows
 // the API request behind it. Typed questions never leave the page; a spoken one (at most 5 s) goes to Gradium for text.
 let recording = null;
-let micConsent = false;
 function askNode(ctx, speakRow) {
   const input = el("input", { type: "text", placeholder: "how was my week?", autocomplete: "off" });
   input.setAttribute("aria-label", "Ask your API");
@@ -133,8 +138,7 @@ function askNode(ctx, speakRow) {
     // speaking needs a session (Gradium speech-to-text through the relay): log in first, then it works
     if (!state.account) { openSheet(true); loginSay("Log in to ask out loud."); return; }
     if (recording) { recording.stop(); return; }
-    if (!micConsent && !confirm("Your spoken question (at most 5 seconds) goes to Gradium through the relay to become text. Nothing is stored. Continue?")) return;
-    micConsent = true;
+    if (!askVoice()) { heard.classList.remove("hidden"); heard.textContent = "Voice is off for this login. Type your question instead."; return; }
     heard.classList.remove("hidden"); heard.textContent = "Listening\u2026 (tap again to stop)";
     mic.textContent = "stop";
     try {
@@ -427,13 +431,14 @@ function wireAccount() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") openSheet(false); });
   document.addEventListener("click", (e) => { if (!e.target.closest(".who, .cta, .mic")) openSheet(false); });
   $("acct-save").addEventListener("click", () => (state.features ? autoSave("manual") : acctSay("Nothing to report yet.")));
-  $("acct-logout").addEventListener("click", () => { state.account = null; state.features = null; hideToken(); renderAccount(); render(); location.hash = "#today"; });
+  $("acct-logout").addEventListener("click", () => { state.account = null; state.features = null; voiceOk = null; hideToken(); renderAccount(); render(); location.hash = "#today"; });
   $("acct-delete").addEventListener("click", async () => {
     if (!confirm("Delete your account? The Pi deletes your encrypted history. This cannot be undone.")) return;
     const r = await deleteAccount({ account: state.account });
     if (!r.ok) return acctSay(r.status);
     state.account = null;
     state.features = null;
+    voiceOk = null;
     renderAccount();
     render();
     location.hash = "#today";

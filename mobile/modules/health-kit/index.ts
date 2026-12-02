@@ -27,6 +27,7 @@ export interface SyncResult {
 
 interface HuskyHealthKitNative {
   isAvailable(): boolean
+  isSimulator(): boolean
   requestAuthorization(): Promise<boolean>
   getWorkouts(days: number): Promise<HKWorkoutRow[]>
   getSamples(kind: SampleKind, startMs: number, endMs: number): Promise<[number, number][]>

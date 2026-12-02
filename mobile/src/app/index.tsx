@@ -2,7 +2,7 @@
 // same account vault with the same code: masthead, the call in block letters, reason, basis, listen, ask your API,
 // method, then the rows. Copy, numbers and layout match the website; only the Duo's two-pane postures are extra.
 import { useCallback, useRef, useState } from 'react'
-import { Alert, Pressable, RefreshControl, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import { Pressable, RefreshControl, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -12,6 +12,7 @@ import { openRef } from '../components/page-blocks'
 import { TwoPane } from '../components/two-pane'
 import { useDuoLayout } from '../lib/use-duo-layout'
 import { HealthKit } from '../../modules/health-kit'
+import { askVoice } from '../lib/voice-consent'
 import { loadToday, type Today as TodayData } from '../lib/today'
 import { setToday } from '../lib/today-store'
 import { C, bold, mono, RELAY, link, methodLink, filled } from '../lib/theme'
@@ -126,7 +127,6 @@ export default function Today() {
   const [focused, setFocused] = useState(false)
   const [showCurl, setShowCurl] = useState(false)       // the request behind the answer, folded away until asked for
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
-  const micOk = useRef(false)
 
   const read = useCallback(async () => {
     const u = HealthKit?.user() ?? null
@@ -160,6 +160,7 @@ export default function Today() {
   const speak = async (text: string) => {
     if (speaking) return stopSpeaking()
     if (!HealthKit) return
+    if (!(await askVoice())) return setCaption({ words: text.split(/\s+/).map((w) => ({ text: w })), on: -1 })   // the words, without Gradium
     setSpeaking(true)
     const r = await HealthKit.speak(text)
     if (r.status !== 200 || !r.words?.length) {
@@ -195,13 +196,7 @@ export default function Today() {
   }
   const askByVoice = async () => {
     if (!HealthKit || listening) return
-    if (!micOk.current) {
-      const go = await new Promise<boolean>((done) => Alert.alert('Ask out loud?',
-        'Your spoken question (at most 5 seconds) goes to Gradium through the relay to become text. Nothing is stored. Continue?',
-        [{ text: 'Cancel', style: 'cancel', onPress: () => done(false) }, { text: 'Continue', onPress: () => done(true) }]))
-      if (!go) return
-      micOk.current = true
-    }
+    if (!(await askVoice())) return setAsked({ heard: 'Voice is off for this login. Type your question instead.', curl: '' })
     setListening(true)
     setAsked({ heard: 'Listening…', curl: '' })
     const r = await HealthKit.listen()
