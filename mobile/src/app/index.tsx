@@ -94,10 +94,12 @@ function Masthead({ user }: { user: string | null }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Pressable onPress={() => router.replace('/')} accessibilityLabel="HuskyHealth, today"><Mark size={76} /></Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={{ ...bold, fontSize: 24, lineHeight: 27 }}>HuskyHealth</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ ...bold, fontSize: 24, lineHeight: 27 }}>HuskyHealth</Text>
           <Text style={{ ...mono, color: C.text2, fontSize: 14, marginTop: 2 }}>Zero knowledge, personal API.</Text>
         </View>
-        <Text onPress={() => router.push('/sync')} style={{ ...link(), fontSize: 14, alignSelf: 'flex-start', textDecorationLine: user ? 'underline' : 'none' }}>
+        {/* a long username is cut short (…) so it never squeezes the title, as on the website */}
+        <Text onPress={() => router.push('/sync')} numberOfLines={1} ellipsizeMode="tail"
+          style={{ ...link(), fontSize: 14, alignSelf: 'flex-start', flexShrink: 1, maxWidth: 96, textDecorationLine: user ? 'underline' : 'none' }}>
           {user ?? 'log in'}
         </Text>
       </View>
