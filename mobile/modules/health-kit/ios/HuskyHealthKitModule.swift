@@ -8,6 +8,8 @@ public class HuskyHealthKitModule: Module {
 
     Function("isAvailable") { HKHealthStore.isHealthDataAvailable() }
 
+    Function("isSimulator") { HealthCore.isSimulator }
+
     AsyncFunction("requestAuthorization") { () async throws -> Bool in
       try await HealthCore.requestAuthorization()
     }

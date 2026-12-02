@@ -291,6 +291,12 @@ export function answerQuestion(question, { model, week, session, zones, features
 }
 
 // The logged-out welcome, word for word on the website and in the iPhone app.
+// Asked once per login before anything goes to Gradium (App Store 5.1.2: say what goes to a third-party AI, and ask).
+export const VOICE_CONSENT = {
+  title: "Use Gradium for voice?",
+  body: "Voice uses Gradium, a speech service outside HuskyHealth. To read an answer aloud, its text (a few sentences of numbers, no name, no records) goes to Gradium through the relay. To ask out loud, up to 5 seconds of your voice goes too. Nothing is stored. You are asked once each time you log in.",
+};
+
 export const WELCOME = "Log in and your last 60 days of workouts arrive, encrypted.";
 
 // ---- Detail pages, as data: the website (app.js) and the iPhone app draw these same blocks, word for word ----

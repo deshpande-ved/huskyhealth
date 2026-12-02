@@ -8,6 +8,7 @@ import { TwoPane } from '../components/two-pane'
 import { useDuoLayout } from '../lib/use-duo-layout'
 
 import { HealthKit } from '../../modules/health-kit'
+import { forgetVoice } from '../lib/voice-consent'
 import { bold, C, mono, RELAY, link, filled } from '../lib/theme'
 
 // Your HuskyHealth account, as on the website's account page. Log in once: the keys are derived here (the password
@@ -68,7 +69,7 @@ export default function Account() {
       : r.reason ?? `The relay answered ${r.status}.`)
     loadReports()
   }
-  // Kept for the hackathon demo: adds a 45-minute squash session to Apple Health, then sends it.
+  // Simulator only (a phone build never asks to write to Apple Health): adds a 45-minute squash session, then sends it.
   const seed = async () => {
     if (!HealthKit) return
     setStatus('Adding a demo squash session to Apple Health…')
@@ -89,11 +90,11 @@ export default function Account() {
        { text: 'Delete', style: 'destructive', onPress: async (pw?: string) => {
          setStatus('Deleting your account…')
          const st = HealthKit ? await HealthKit.deleteAccount(RELAY, user, pw ?? '') : 0
-         if (st === 204) { setUser(null); setStatus('Account deleted. Nothing of it is left on the relay.') }
+         if (st === 204) { forgetVoice(); setUser(null); setStatus('Account deleted. Nothing of it is left on the relay.') }
          else setStatus(st === 401 ? 'Wrong password. Your account is unchanged.' : `The relay answered ${st}. Your account is unchanged.`)
        } }], 'secure-text')
   }
-  const logout = async () => { await HealthKit?.unpair(); setUser(null); setStatus('Logged out. The device token is deleted.') }
+  const logout = async () => { await HealthKit?.unpair(); await forgetVoice(); setUser(null); setStatus('Logged out. The device token is deleted.') }
 
   const h3 = { ...bold, fontSize: 17, marginTop: 8 } as const
 
@@ -130,7 +131,7 @@ export default function Account() {
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
         {!user ? <Pressable onPress={login} style={filled('primary').box}><Text style={filled().text}>{busy ? 'logging in…' : 'log in'}</Text></Pressable> : null}
         {user ? <Pressable onPress={syncNow} style={filled().box}><Text style={filled().text}>sync now</Text></Pressable> : null}
-        {user ? <Pressable onPress={seed} style={filled().box}><Text style={filled().text}>demo workout</Text></Pressable> : null}
+        {user && HealthKit?.isSimulator() ? <Pressable onPress={seed} style={filled().box}><Text style={filled().text}>demo workout</Text></Pressable> : null}
         <Pressable onPress={() => router.push('/api')} style={filled().box}><Text style={filled().text}>how the API works</Text></Pressable>
         {user ? <Pressable onPress={logout} style={filled().box}><Text style={filled().text}>log out</Text></Pressable> : null}
         {user ? <Pressable onPress={deleteAccount} style={filled('danger').box}><Text style={filled().text}>delete account</Text></Pressable> : null}
