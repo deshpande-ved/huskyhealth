@@ -127,7 +127,7 @@ nav.tabs a[aria-current="page"] { color: var(--ink); text-decoration: underline;
 
 .who { grid-column: 4; grid-row: 1 / span 2; align-self: start; justify-self: end; position: relative; }
 #who-link { font-size: var(--t-sm); }
-#who-btn { white-space: nowrap; }
+#who-btn { white-space: nowrap; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
 .sheet {
   position: absolute; right: 0; top: calc(100% + var(--s-2)); z-index: 10; width: 300px;
   background: var(--paper); border: 1px solid var(--ink); padding: var(--s-4);
