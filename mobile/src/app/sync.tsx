@@ -51,13 +51,13 @@ export default function Account() {
     setPassword('')
     if (!r.ok) { setBusy(false); return setStatus(SAY[r.status] ?? `The relay answered ${r.status}.`) }
     setUser(HealthKit.user())
-    // A new account gets its history without an export: the last 60 days, one encrypted record per workout.
-    setStatus('Logged in. Sending your last 60 days of workouts to your API…')
+    // A new account gets its history without an export: up to 60 days (as far back as Apple Health shares), one encrypted record per workout.
+    setStatus('Logged in. Sending up to 60 days of workouts to your API…')
     const b = await HealthKit.backfill(60)
     setBusy(false)
     const bg = r.background ? 'New workouts sync automatically.' : 'Background sync is off (turn on Background App Refresh); use sync now.'
     setStatus(b.status === 409 ? 'Logged in. Log in on the website once so your account gets its key, then tap sync now.'
-      : `Sent ${b.workouts} of ${b.total} workouts from the last 60 days. ${bg}`)
+      : `Sent ${b.workouts} of ${b.total} workouts (up to 60 days, as far back as Apple Health shares). ${bg}`)
   }
   const syncNow = async () => {
     if (!HealthKit) return

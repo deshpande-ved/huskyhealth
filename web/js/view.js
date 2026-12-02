@@ -255,7 +255,7 @@ export function answerQuestion(question, { model, week, session, zones, features
     return { intent: "write", answer: plain(`Here is the request that adds a ${m} minute ${noun} to your API. Your iPhone app sends the same thing, with heart rate.`),
       curl: `curl -X POST "${relay}/v1/me/records" \\\n  -H "Authorization: Bearer $HH_TOKEN" -H "Content-Type: application/json" \\\n  -d '${body}'` };
   }
-  if (!n) return { intent: "empty", answer: "There are no workouts yet. Log in on the iPhone app and your last 60 days arrive here.", curl: read };
+  if (!n) return { intent: "empty", answer: "There are no workouts yet. Log in on the iPhone app and up to 60 days of workouts arrive here.", curl: read };
   if (/sleep|slept|bed|rest(ed)? last night/.test(q)) {
     return { intent: "sleep", curl: read, answer: plain(model.sleep ? model.sleep.summary : "There is no sleep data yet. Wear your Watch to bed and it arrives with your next sync.") };
   }
@@ -297,7 +297,7 @@ export const VOICE_CONSENT = {
   body: "Voice uses Gradium, a speech service outside HuskyHealth. To read an answer aloud, its text (a few sentences of numbers, no name, no records) goes to Gradium through the relay. To ask out loud, up to 5 seconds of your voice goes too. Nothing is stored. You are asked once each time you log in.",
 };
 
-export const WELCOME = "Log in and your last 60 days of workouts arrive, encrypted.";
+export const WELCOME = "Log in and up to 60 days of your workouts arrive, encrypted.";
 
 // ---- Detail pages, as data: the website (app.js) and the iPhone app draw these same blocks, word for word ----
 // Blocks: { t: "lede" | "subhead" | "empty", text } · { t: "facts", items: [[k, v]] } · { t: "stack", cells }
