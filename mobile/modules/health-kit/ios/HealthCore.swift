@@ -51,9 +51,22 @@ enum HealthCore {
     return s
   }
 
-  /// Write access exists only so the simulator demo can add a sample workout.
+  /// Write access only in the simulator, so its demo can add a sample workout. On a phone the app never asks to
+  /// write to Apple Health.
   static var shareTypes: Set<HKSampleType> {
+    #if targetEnvironment(simulator)
     [HKObjectType.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)]
+    #else
+    []
+    #endif
+  }
+
+  static var isSimulator: Bool {
+    #if targetEnvironment(simulator)
+    true
+    #else
+    false
+    #endif
   }
 
   static func requestAuthorization() async throws -> Bool {
